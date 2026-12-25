@@ -104,9 +104,11 @@ const DEFAULT_FOLDS: Record<SettingsFold, boolean> = {
           </table>
         </div>
 
-        <button mat-flat-button color="primary" class="save-btn" [disabled]="savingPerms" (click)="savePermissionGroups()">
-          Enregistrer les groupes
-        </button>
+        <div class="save-bar">
+          <button mat-flat-button color="primary" [disabled]="savingPerms" (click)="savePermissionGroups()">
+            Enregistrer les groupes
+          </button>
+        </div>
         </div>
       </article>
 
@@ -134,10 +136,12 @@ const DEFAULT_FOLDS: Record<SettingsFold, boolean> = {
               <strong>{{ 25 | formatCurrency }}</strong>
             </div>
 
-            <button mat-flat-button color="primary" class="save-btn"
-              [disabled]="selected === current?.code || saving" (click)="save()">
-              Enregistrer la devise
-            </button>
+            <div class="save-bar">
+              <button mat-flat-button color="primary"
+                [disabled]="selected === current?.code || saving" (click)="save()">
+                Enregistrer la devise
+              </button>
+            </div>
             </div>
           </article>
 
@@ -209,9 +213,11 @@ const DEFAULT_FOLDS: Record<SettingsFold, boolean> = {
                 <mat-icon>add</mat-icon> Ajouter
               </button>
             </div>
-            <button mat-flat-button color="primary" class="save-btn" [disabled]="savingFields" (click)="saveCheckoutFields()">
-              Enregistrer les champs
-            </button>
+            <div class="save-bar">
+              <button mat-flat-button color="primary" [disabled]="savingFields" (click)="saveCheckoutFields()">
+                Enregistrer les champs
+              </button>
+            </div>
             </div>
           </article>
 
@@ -234,9 +240,11 @@ const DEFAULT_FOLDS: Record<SettingsFold, boolean> = {
                   <mat-label>Indicatif pays inclus</mat-label>
                   <input matInput [(ngModel)]="whatsappNumber" placeholder="+216 22 580 632">
                 </mat-form-field>
-                <button mat-stroked-button [disabled]="savingNumber || !numberChanged" (click)="saveNumber()">
-                  Enregistrer le numéro
-                </button>
+                <div class="save-bar">
+                  <button mat-flat-button color="primary" [disabled]="savingNumber || !numberChanged" (click)="saveNumber()">
+                    Enregistrer le numéro
+                  </button>
+                </div>
               </div>
 
               <div class="wa-col wa-col-confirm">
@@ -285,9 +293,11 @@ const DEFAULT_FOLDS: Record<SettingsFold, boolean> = {
                     {{ testingWa ? 'Envoi…' : 'Envoyer un test' }}
                   </button>
                 </div>
-                <button mat-stroked-button type="button" [disabled]="savingGateway" (click)="saveGateway()">
-                  Enregistrer la clé
-                </button>
+                <div class="save-bar">
+                  <button mat-flat-button color="primary" type="button" [disabled]="savingGateway" (click)="saveGateway()">
+                    Enregistrer la clé
+                  </button>
+                </div>
               </div>
             </div>
             </div>
@@ -339,8 +349,10 @@ const DEFAULT_FOLDS: Record<SettingsFold, boolean> = {
               <button mat-stroked-button type="button" (click)="addTier()" [disabled]="loyaltyTiers.length >= 20">
                 <mat-icon>add</mat-icon> Palier
               </button>
+            </div>
+            <div class="save-bar">
               <button mat-flat-button color="primary" [disabled]="savingLoyalty" (click)="saveLoyalty()">
-                Enregistrer
+                Enregistrer les paliers
               </button>
             </div>
           </div>

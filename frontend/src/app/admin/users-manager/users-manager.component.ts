@@ -98,7 +98,20 @@ export class ResetPasswordDialogComponent {
       </div>
 
       <div class="create-form" *ngIf="showForm">
-        <h3>Nouveau compte</h3>
+        <header class="editor-bar">
+          <div>
+            <strong>{{ isClients ? 'Nouveau client' : 'Nouvel employé' }}</strong>
+            <span>{{ newUser.first_name || newUser.email || 'Sans nom pour l’instant' }}</span>
+          </div>
+        </header>
+        <section class="editor-card">
+          <div class="editor-card-head">
+            <span class="editor-ico"><mat-icon>person_add</mat-icon></span>
+            <div>
+              <h3>Compte</h3>
+              <p>Email et mot de passe pour se connecter à la boutique.</p>
+            </div>
+          </div>
         <div class="form-grid">
           <mat-form-field appearance="outline">
             <mat-label>Prénom</mat-label>
@@ -133,9 +146,13 @@ export class ResetPasswordDialogComponent {
             </mat-select>
           </mat-form-field>
         </div>
-        <button mat-flat-button color="primary" [disabled]="!canCreate" (click)="createUser()">
-          <mat-icon>save</mat-icon> Créer le compte
-        </button>
+        </section>
+        <div class="save-bar">
+          <button mat-flat-button color="primary" [disabled]="!canCreate" (click)="createUser()">
+            Créer le compte
+          </button>
+          <button type="button" mat-stroked-button (click)="showForm = false">Annuler</button>
+        </div>
         <p class="create-hint" *ngIf="!canCreate">Le bouton s’active quand tous les champs sont remplis, mot de passe de 10 caractères minimum.</p>
       </div>
 
@@ -231,8 +248,22 @@ export class ResetPasswordDialogComponent {
     .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; gap: 20px; flex-wrap: wrap; }
     .search-field { flex: 1; min-width: 220px; }
 
-    .create-form { background: white; border: 1px solid var(--luxe-border); border-radius: 12px; padding: 25px; margin-bottom: 25px; }
-    .create-form h3 { margin: 0 0 18px; font-size: 1.1rem; font-weight: 600; }
+    .create-form { margin-bottom: 25px; }
+    .editor-bar { padding: 4px 2px 14px; }
+    .editor-bar strong { display: block; font-size: 1.05rem; }
+    .editor-bar span { color: var(--luxe-text-muted); font-size: 0.82rem; }
+    .editor-card {
+      background: white; border: 1px solid var(--luxe-border); border-radius: 16px;
+      padding: 22px 22px 12px; margin-bottom: 16px;
+    }
+    .editor-card-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+    .editor-card-head h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+    .editor-card-head p { margin: 0; color: var(--luxe-text-muted); font-size: 0.84rem; }
+    .editor-ico {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+      background: var(--luxe-gold-soft); color: var(--luxe-gold-hover);
+    }
+    .editor-ico mat-icon { font-size: 22px; width: 22px; height: 22px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
     .create-hint { margin: 10px 0 0; font-size: 0.8rem; color: var(--luxe-text-muted); font-weight: 300; }
 

@@ -284,6 +284,7 @@ async function setTagline(raw) {
 
 const DEFAULT_IDENTITY = {
   slug: 'nelya',
+  theme: 'luxe',
   brand: {
     name: 'Nelya',
     nameStart: 'Nelya',
@@ -396,8 +397,10 @@ function normalizeIdentity(input, defaults = DEFAULT_IDENTITY) {
     : [];
   copy.atelierImage = isSafeMediaUrl(copy.atelierImage) || DEFAULT_IDENTITY.copy.atelierImage;
 
+  const themeRaw = clip(src.theme ?? base.theme, 20);
   return {
     slug: clip(base.slug || 'nelya', 40),
+    theme: themeRaw === 'catalog' ? 'catalog' : 'luxe',
     brand: {
       name: clip(brandIn.name, 80) || 'Nelya',
       nameStart: clip(brandIn.nameStart, 40),

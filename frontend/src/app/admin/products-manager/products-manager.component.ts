@@ -54,7 +54,7 @@ interface StockSummary {
       <div class="page-head">
         <div>
           <h2>Produits</h2>
-          <p>Fiches, photos, prix de vente et prix d’achat. Le profit se calcule tout seul sur les ventes.</p>
+          <p>{{ showForm ? 'Même écran pour ajouter ou modifier. Parcourez les sections, puis enregistrez.' : 'Fiches, photos, prix de vente et prix d’achat. Le profit se calcule tout seul sur les ventes.' }}</p>
         </div>
         <div class="header-actions">
           <a mat-stroked-button routerLink="/admin/stock" *ngIf="!showForm">
@@ -151,38 +151,50 @@ interface StockSummary {
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="form-card" *ngIf="showForm">
-        <mat-card-header>
-          <mat-card-title>{{ isEditMode ? 'Modifier le produit' : 'Nouveau produit' }}</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
-            <div class="form-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Référence</mat-label>
-                <input matInput formControlName="reference" placeholder="ex: NEL-001">
-              </mat-form-field>
+      <form class="editor" *ngIf="showForm" [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <aside class="editor-nav">
+          <button type="button" *ngFor="let s of editorSections" class="editor-nav-item"
+            [class.on]="editorSection === s.id" (click)="goSection(s.id)">
+            <mat-icon>{{ s.icon }}</mat-icon>
+            <span>{{ s.label }}</span>
+            <i class="nav-dot" *ngIf="sectionHint(s.id)"></i>
+          </button>
+        </aside>
 
+        <div class="editor-main">
+          <header class="editor-bar">
+            <div>
+              <strong>{{ isEditMode ? 'Modifier le produit' : 'Nouveau produit' }}</strong>
+              <span>{{ productForm.get('name')?.value || 'Sans nom pour l’instant' }}</span>
+            </div>
+          </header>
+
+          <section id="sec-general" class="editor-card">
+            <div class="editor-card-head">
+              <span class="editor-ico"><mat-icon>inventory_2</mat-icon></span>
+              <div>
+                <h3>Informations générales</h3>
+                <p>Nom, classement et texte visible sur la fiche boutique.</p>
+              </div>
+            </div>
+            <div class="form-grid">
               <mat-form-field appearance="outline">
                 <mat-label>Nom du produit</mat-label>
                 <input matInput formControlName="name" placeholder="ex: Crème de Nuit">
+                <mat-hint>Obligatoire · affiché partout</mat-hint>
               </mat-form-field>
-
               <mat-form-field appearance="outline">
-                <mat-label>Contenance</mat-label>
-                <input matInput formControlName="contenance" placeholder="ex: 50 ml">
+                <mat-label>Référence</mat-label>
+                <input matInput formControlName="reference" placeholder="ex: NEL-001">
+                <mat-hint>Facultatif · code interne</mat-hint>
               </mat-form-field>
-
               <mat-form-field appearance="outline">
                 <mat-label>Catégorie</mat-label>
                 <mat-select formControlName="category" (selectionChange)="onParentCategoryChange()">
                   <mat-option *ngFor="let c of parentCategories" [value]="c.name">{{ c.name }}</mat-option>
                 </mat-select>
-                <mat-hint *ngIf="categories.length === 0">
-                  Aucune catégorie — <a routerLink="/admin/categories">créez-en une</a>
-                </mat-hint>
+                <mat-hint *ngIf="categories.length === 0">Aucune catégorie — <a routerLink="/admin/categories">créez-en une</a></mat-hint>
               </mat-form-field>
-
               <mat-form-field appearance="outline" *ngIf="subsForSelectedParent().length">
                 <mat-label>Sous-catégorie</mat-label>
                 <mat-select formControlName="subcategory">
@@ -190,67 +202,87 @@ interface StockSummary {
                   <mat-option *ngFor="let s of subsForSelectedParent()" [value]="s.name">{{ s.name }}</mat-option>
                 </mat-select>
               </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Contenance</mat-label>
+                <input matInput formControlName="contenance" placeholder="ex: 50 ml">
+                <mat-hint>Facultatif · volume ou format</mat-hint>
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Description</mat-label>
+              <textarea matInput formControlName="description" rows="4" placeholder="Décrivez le produit, son usage, les points forts…"></textarea>
+            </mat-form-field>
+          </section>
 
+          <section id="sec-media" class="editor-card">
+            <div class="editor-card-head">
+              <span class="editor-ico"><mat-icon>photo_library</mat-icon></span>
+              <div>
+                <h3>Images et médias</h3>
+                <p>Au moins une photo. La première est la couverture (liste, accueil, panier). Jusqu’à 8.</p>
+              </div>
+            </div>
+            <div class="gallery-edit" *ngIf="galleryImages.length">
+              <div class="gallery-tile" *ngFor="let img of galleryImages; let i = index">
+                <img [src]="img | imageUrl" [alt]="'Photo ' + (i + 1)">
+                <span class="cover-tag" *ngIf="i === 0">Couverture</span>
+                <div class="tile-actions">
+                  <button type="button" mat-icon-button [disabled]="i === 0" (click)="moveImage(i, -1)" matTooltip="Vers la gauche">
+                    <mat-icon>chevron_left</mat-icon>
+                  </button>
+                  <button type="button" mat-icon-button [disabled]="i === galleryImages.length - 1" (click)="moveImage(i, 1)" matTooltip="Vers la droite">
+                    <mat-icon>chevron_right</mat-icon>
+                  </button>
+                  <button type="button" mat-icon-button color="warn" (click)="removeImage(i)" matTooltip="Retirer">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="image-actions">
+              <input type="file" hidden #fileInput accept="image/*" multiple (change)="onFileSelected($event)">
+              <button type="button" mat-stroked-button color="primary" [disabled]="uploading || galleryImages.length >= 8" (click)="fileInput.click()">
+                <mat-icon>add_photo_alternate</mat-icon>
+                {{ uploading ? 'Envoi en cours…' : 'Ajouter des photos' }}
+              </button>
+              <mat-spinner *ngIf="uploading" diameter="20"></mat-spinner>
+            </div>
+          </section>
+
+          <section id="sec-pricing" class="editor-card">
+            <div class="editor-card-head">
+              <span class="editor-ico"><mat-icon>payments</mat-icon></span>
+              <div>
+                <h3>Prix et stock</h3>
+                <p>Prix boutique, coût fournisseur et quantité disponible.</p>
+              </div>
+            </div>
+            <div class="form-grid">
               <mat-form-field appearance="outline">
                 <mat-label>Prix de vente</mat-label>
                 <input matInput type="number" min="0" step="0.01" formControlName="price" placeholder="ex: 25.00">
+                <mat-hint>Obligatoire · visible en boutique</mat-hint>
               </mat-form-field>
-
               <mat-form-field appearance="outline">
                 <mat-label>Prix d’achat</mat-label>
                 <input matInput type="number" min="0" step="0.01" formControlName="cost_price" placeholder="ex: 12.00">
-                <mat-hint>Coût fournisseur — sert au calcul du profit</mat-hint>
+                <mat-hint>Invisible en boutique · sert au calcul du profit</mat-hint>
               </mat-form-field>
-
               <mat-form-field appearance="outline">
                 <mat-label>Stock</mat-label>
                 <input matInput type="number" formControlName="stock" placeholder="ex: 50">
+                <mat-hint>0 = rupture</mat-hint>
               </mat-form-field>
             </div>
-
-            <div class="image-field full-width">
-              <span class="image-label">Photos du produit</span>
-              <p class="image-hint">Au moins une photo. La première est la couverture (liste, accueil, panier). Jusqu’à 8.</p>
-              <div class="gallery-edit" *ngIf="galleryImages.length">
-                <div class="gallery-tile" *ngFor="let img of galleryImages; let i = index">
-                  <img [src]="img | imageUrl" [alt]="'Photo ' + (i + 1)">
-                  <span class="cover-tag" *ngIf="i === 0">Couverture</span>
-                  <div class="tile-actions">
-                    <button type="button" mat-icon-button [disabled]="i === 0" (click)="moveImage(i, -1)" matTooltip="Vers la gauche">
-                      <mat-icon>chevron_left</mat-icon>
-                    </button>
-                    <button type="button" mat-icon-button [disabled]="i === galleryImages.length - 1" (click)="moveImage(i, 1)" matTooltip="Vers la droite">
-                      <mat-icon>chevron_right</mat-icon>
-                    </button>
-                    <button type="button" mat-icon-button color="warn" (click)="removeImage(i)" matTooltip="Retirer">
-                      <mat-icon>close</mat-icon>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div class="image-actions">
-                <input type="file" hidden #fileInput accept="image/*" multiple (change)="onFileSelected($event)">
-                <button type="button" mat-stroked-button color="primary" [disabled]="uploading || galleryImages.length >= 8" (click)="fileInput.click()">
-                  <mat-icon>add_photo_alternate</mat-icon>
-                  {{ uploading ? 'Envoi en cours…' : 'Ajouter des photos' }}
-                </button>
-                <mat-spinner *ngIf="uploading" diameter="20"></mat-spinner>
-              </div>
-            </div>
-
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Description</mat-label>
-              <textarea matInput formControlName="description" rows="4"></textarea>
-            </mat-form-field>
-
-            <div class="form-actions">
-              <button mat-flat-button color="primary" type="submit" [disabled]="productForm.invalid || !galleryImages.length">
-                <mat-icon>save</mat-icon> Enregistrer
-              </button>
-            </div>
-          </form>
-        </mat-card-content>
-      </mat-card>
+          </section>
+        </div>
+        <div class="save-bar">
+          <button mat-flat-button color="primary" type="submit" [disabled]="productForm.invalid || !galleryImages.length">
+            Enregistrer le produit
+          </button>
+          <button type="button" mat-stroked-button (click)="toggleForm()">Annuler</button>
+        </div>
+      </form>
 
       <div class="table-wrap" *ngIf="!showForm">
         <div class="toolbar">
@@ -336,13 +368,43 @@ interface StockSummary {
     .kpi.warn .kpi-value { color: #b54708; }
 
     .form-card { border-radius: 16px; padding: 12px 8px 8px; margin-bottom: 22px; }
+    .editor { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 28px; }
+    .editor > .save-bar { grid-column: 1 / -1; }
+    .editor-nav {
+      position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px;
+      background: var(--luxe-white); border: 1px solid var(--luxe-border); border-radius: 16px; padding: 10px;
+    }
+    .editor-nav-item {
+      display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px;
+      border: 0; background: transparent; text-align: left; padding: 10px 12px; border-radius: 10px;
+      cursor: pointer; color: var(--luxe-charcoal); font-size: 0.88rem; font-family: inherit;
+    }
+    .editor-nav-item mat-icon { font-size: 20px; width: 20px; height: 20px; color: var(--luxe-gold); }
+    .nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--luxe-gold); display: inline-block; }
+    .editor-nav-item.on { background: var(--luxe-gold-soft); color: var(--luxe-black); font-weight: 600; }
+    .editor-bar { padding: 4px 2px 14px; }
+    .editor-bar strong { display: block; font-size: 1.05rem; }
+    .editor-bar span { color: var(--luxe-text-muted); font-size: 0.82rem; }
+    .editor-card {
+      background: var(--luxe-white); border: 1px solid var(--luxe-border); border-radius: 16px;
+      padding: 22px 22px 12px; margin-bottom: 16px; scroll-margin-top: 76px;
+    }
+    .editor-card-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+    .editor-card-head h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+    .editor-card-head p { margin: 0; color: var(--luxe-text-muted); font-size: 0.84rem; }
+    .editor-ico {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+      background: var(--luxe-gold-soft); color: var(--luxe-gold-hover);
+    }
+    .editor-ico mat-icon { font-size: 22px; width: 22px; height: 22px; }
+    @media (max-width: 900px) {
+      .editor { grid-template-columns: 1fr; }
+      .editor-nav { position: sticky; top: 0; z-index: 5; flex-direction: row; overflow-x: auto; padding: 8px; }
+      .editor-nav-item { grid-template-columns: 22px auto; white-space: nowrap; }
+    }
     .full-width { width: 100%; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
-    .form-actions { display: flex; justify-content: flex-end; margin-top: 15px; }
-    .image-field { margin-bottom: 15px; }
-    .image-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--luxe-text-muted); display: block; margin-bottom: 8px; font-weight: 600; }
-    .image-hint { margin: 0 0 12px; font-size: 0.82rem; color: var(--luxe-text-muted); font-weight: 300; }
-    .image-actions { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .image-actions { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px; }
     .gallery-edit { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
     .gallery-tile { position: relative; width: 96px; }
     .gallery-tile img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--luxe-border); display: block; }
@@ -490,6 +552,12 @@ export class ProductsManagerComponent implements OnInit, OnDestroy {
 
   productForm!: FormGroup;
   showForm = false;
+  editorSection: 'general' | 'media' | 'pricing' = 'general';
+  readonly editorSections = [
+    { id: 'general' as const, label: 'Général', icon: 'inventory_2' },
+    { id: 'media' as const, label: 'Images', icon: 'photo_library' },
+    { id: 'pricing' as const, label: 'Prix & stock', icon: 'payments' }
+  ];
   isEditMode = false;
   editingProductId: string | null = null;
   uploading = false;
@@ -745,8 +813,21 @@ export class ProductsManagerComponent implements OnInit, OnDestroy {
     URL.revokeObjectURL(url);
   }
 
+  goSection(id: 'general' | 'media' | 'pricing') {
+    this.editorSection = id;
+    document.getElementById('sec-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  sectionHint(id: string): boolean {
+    if (id === 'media') return this.galleryImages.length > 0;
+    if (id === 'pricing') return Boolean(this.productForm?.get('price')?.value);
+    if (id === 'general') return Boolean(this.productForm?.get('name')?.value);
+    return false;
+  }
+
   toggleForm() {
     this.showForm = !this.showForm;
+    this.editorSection = 'general';
     if (!this.showForm) {
       this.isEditMode = false;
       this.editingProductId = null;
@@ -760,6 +841,7 @@ export class ProductsManagerComponent implements OnInit, OnDestroy {
     this.editingProductId = product.id;
     this.showForm = true;
     this.showImport = false;
+    this.editorSection = 'general';
     this.galleryImages = Array.isArray(product.images) && product.images.length
       ? [...product.images]
       : (product.image_url ? [product.image_url] : []);

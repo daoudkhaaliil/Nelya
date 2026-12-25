@@ -35,7 +35,7 @@ import { CatalogService } from '../../services/catalog.service';
       <div class="header">
         <div>
           <h2 class="luxury-title">Gestion des Catégories</h2>
-          <p>Catégories et sous-catégories affichées dans le menu et les filtres boutique.</p>
+          <p>{{ showForm ? 'Même écran pour ajouter ou modifier. Enregistrez en bas de page.' : 'Catégories et sous-catégories affichées dans le menu et les filtres boutique.' }}</p>
         </div>
         <button mat-raised-button color="primary" (click)="toggleForm()" *ngIf="!showForm">
           <mat-icon>add</mat-icon> Ajouter une catégorie
@@ -45,39 +45,45 @@ import { CatalogService } from '../../services/catalog.service';
         </button>
       </div>
 
-      <mat-card class="form-card fade-in" *ngIf="showForm">
-        <mat-card-header>
-          <mat-card-title>{{ isEditMode ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Nom</mat-label>
-              <input matInput formControlName="name" placeholder="ex: Soins Visage">
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Catégorie parente</mat-label>
-              <mat-select formControlName="parent_id">
-                <mat-option [value]="null">Aucune — catégorie principale</mat-option>
-                <mat-option *ngFor="let c of parentOptions" [value]="c.id">{{ c.name }}</mat-option>
-              </mat-select>
-              <mat-hint>Laissez vide pour une catégorie du menu. Choisissez un parent pour une sous-catégorie.</mat-hint>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Description (optionnel)</mat-label>
-              <textarea matInput formControlName="description" rows="3" placeholder="Description de la catégorie..."></textarea>
-            </mat-form-field>
-
-            <div class="form-actions">
-              <button mat-flat-button color="primary" type="submit" [disabled]="categoryForm.invalid">
-                <mat-icon>save</mat-icon> Enregistrer
-              </button>
+      <form class="cat-editor fade-in" *ngIf="showForm" [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+        <header class="editor-bar">
+          <div>
+            <strong>{{ isEditMode ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}</strong>
+            <span>{{ categoryForm.get('name')?.value || 'Sans nom pour l’instant' }}</span>
+          </div>
+        </header>
+        <section class="editor-card">
+          <div class="editor-card-head">
+            <span class="editor-ico"><mat-icon>category</mat-icon></span>
+            <div>
+              <h3>Informations</h3>
+              <p>Nom affiché dans le menu boutique et les filtres.</p>
             </div>
-          </form>
-        </mat-card-content>
-      </mat-card>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nom</mat-label>
+            <input matInput formControlName="name" placeholder="ex: Soins Visage">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Catégorie parente</mat-label>
+            <mat-select formControlName="parent_id">
+              <mat-option [value]="null">Aucune — catégorie principale</mat-option>
+              <mat-option *ngFor="let c of parentOptions" [value]="c.id">{{ c.name }}</mat-option>
+            </mat-select>
+            <mat-hint>Laissez vide pour une catégorie du menu. Choisissez un parent pour une sous-catégorie.</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description (optionnel)</mat-label>
+            <textarea matInput formControlName="description" rows="3" placeholder="Description de la catégorie..."></textarea>
+          </mat-form-field>
+        </section>
+        <div class="save-bar">
+          <button mat-flat-button color="primary" type="submit" [disabled]="categoryForm.invalid">
+            Enregistrer la catégorie
+          </button>
+          <button type="button" mat-stroked-button (click)="toggleForm()">Annuler</button>
+        </div>
+      </form>
 
       <mat-card class="table-card" *ngIf="!showForm">
         <table mat-table [dataSource]="categories" class="full-width">
@@ -129,6 +135,22 @@ import { CatalogService } from '../../services/catalog.service';
     .header p { color: #666; font-weight: 300; margin: 0; }
     .table-card { border-radius: 15px; overflow-x: auto; }
     .form-card { border-radius: 15px; padding: 20px; margin-bottom: 30px; }
+    .cat-editor { margin-bottom: 28px; }
+    .editor-bar { padding: 4px 2px 14px; }
+    .editor-bar strong { display: block; font-size: 1.05rem; }
+    .editor-bar span { color: var(--luxe-text-muted); font-size: 0.82rem; }
+    .editor-card {
+      background: var(--luxe-white); border: 1px solid var(--luxe-border); border-radius: 16px;
+      padding: 22px 22px 12px; margin-bottom: 16px;
+    }
+    .editor-card-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+    .editor-card-head h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+    .editor-card-head p { margin: 0; color: var(--luxe-text-muted); font-size: 0.84rem; }
+    .editor-ico {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+      background: var(--luxe-gold-soft); color: var(--luxe-gold-hover);
+    }
+    .editor-ico mat-icon { font-size: 22px; width: 22px; height: 22px; }
     .full-width { width: 100%; }
     .form-actions { display: flex; justify-content: flex-end; margin-top: 15px; }
     .empty-state { text-align: center; padding: 60px 20px; color: var(--luxe-text-muted); }

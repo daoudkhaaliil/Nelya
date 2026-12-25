@@ -13,15 +13,17 @@ import { CategoryCount } from '../services/catalog.types';
 import { CatalogService } from '../services/catalog.service';
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { ImageUrlPipe } from '../pipes/image-url.pipe';
+import { CatalogHomeComponent } from './catalog-home.component';
 import { ApiService } from '../services/api.service';
 import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-    imports: [CommonModule, RouterLink, MatButtonModule, MatIconModule, MatDialogModule, MatSnackBarModule, ProductCardComponent, ImageUrlPipe],
+    imports: [CommonModule, RouterLink, MatButtonModule, MatIconModule, MatDialogModule, MatSnackBarModule, ProductCardComponent, ImageUrlPipe, CatalogHomeComponent],
   template: `
-    <div class="home-wrapper">
+    <app-catalog-home *ngIf="brand.isCatalog"></app-catalog-home>
+    <div class="home-wrapper" *ngIf="!brand.isCatalog">
       <!-- HERO -->
       <section class="luxe-hero">
         <div class="luxe-hero-media">

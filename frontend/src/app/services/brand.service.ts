@@ -22,8 +22,11 @@ export interface ClientCopy {
   trustKicker?: string;
 }
 
+export type StorefrontTheme = 'luxe' | 'catalog';
+
 export interface ClientConfig {
   slug: string;
+  theme?: StorefrontTheme;
   brand: {
     name: string;
     nameStart?: string;
@@ -59,6 +62,7 @@ export interface ClientConfig {
 
 export const DEFAULT_IDENTITY: ClientConfig = {
   slug: 'nelya',
+  theme: 'luxe',
   brand: {
     name: 'Nelya',
     nameStart: 'Nelya',
@@ -138,6 +142,8 @@ export class BrandService {
     return digits ? `https://wa.me/${digits}` : '#';
   }
   get year(): number { return new Date().getFullYear(); }
+  get theme(): StorefrontTheme { return this.cfg.theme === 'catalog' ? 'catalog' : 'luxe'; }
+  get isCatalog(): boolean { return this.theme === 'catalog'; }
   get addressLine(): string {
     return [this.cfg.contact.addressLine1, this.cfg.contact.addressLine2].filter(Boolean).join(', ');
   }
@@ -154,6 +160,7 @@ export class BrandService {
       ...this.cfg,
       ...next,
       slug: next.slug || this.cfg.slug,
+      theme: next.theme === 'catalog' ? 'catalog' : next.theme === 'luxe' ? 'luxe' : this.cfg.theme,
       brand: { ...this.cfg.brand, ...(next.brand || {}) },
       colors: { ...this.cfg.colors, ...(next.colors || {}) },
       contact: { ...this.cfg.contact, ...(next.contact || {}) },
@@ -176,6 +183,7 @@ export class BrandService {
     root.style.setProperty('--luxe-gold-soft', hexToRgba(primary, 0.14));
     root.style.setProperty('--luxe-black', secondary);
     root.style.setProperty('--luxe-focus', primary);
+    root.dataset['storefront'] = this.theme;
   }
 
   applyMeta() {

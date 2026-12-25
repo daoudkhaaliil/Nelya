@@ -5,6 +5,9 @@ import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
+import { CatalogHeaderComponent } from './components/catalog/catalog-header.component';
+import { CatalogFooterComponent } from './components/catalog/catalog-footer.component';
+import { BrandService } from './services/brand.service';
 
 // Sections avec leur propre layout complet (sidebar admin, écrans d'auth plein écran...)
 // Elles ne doivent pas hériter du header/footer de la boutique publique.
@@ -13,13 +16,15 @@ const STANDALONE_LAYOUT_PREFIXES = ['/admin', '/auth'];
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent],
+  imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent, CatalogHeaderComponent, CatalogFooterComponent],
   template: `
-    <app-header *ngIf="showShopChrome"></app-header>
-    <main [class.no-chrome]="!showShopChrome">
+    <app-catalog-header *ngIf="showShopChrome && brand.isCatalog"></app-catalog-header>
+    <app-header *ngIf="showShopChrome && !brand.isCatalog"></app-header>
+    <main [class.no-chrome]="!showShopChrome" [class.catalog]="brand.isCatalog">
       <router-outlet></router-outlet>
     </main>
-    <app-footer *ngIf="showShopChrome"></app-footer>
+    <app-catalog-footer *ngIf="showShopChrome && brand.isCatalog"></app-catalog-footer>
+    <app-footer *ngIf="showShopChrome && !brand.isCatalog"></app-footer>
   `,
   styles: [`
     :host { display: block; }
@@ -31,7 +36,7 @@ export class AppComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   showShopChrome = true;
 
-  constructor(private router: Router, private viewport: ViewportScroller) {}
+  constructor(private router: Router, private viewport: ViewportScroller, public brand: BrandService) {}
 
   ngOnInit() {
     this.router.events.pipe(

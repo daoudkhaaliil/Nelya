@@ -18,6 +18,7 @@ const SORT_PARAMS: Record<string, string> = {
   'name-asc': 'name:asc'
 };
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
+import { CatalogProductCardComponent } from '../../components/catalog/catalog-product-card.component';
 import { BreadcrumbComponent, Crumb } from '../../components/breadcrumb/breadcrumb.component';
 import { FormatCurrencyPipe } from '../../pipes/format-currency.pipe';
 import { BrandService } from '../../services/brand.service';
@@ -25,9 +26,9 @@ import { BrandService } from '../../services/brand.service';
 @Component({
   selector: 'app-collection',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatButtonModule, MatIconModule, MatSliderModule, FormsModule, ProductCardComponent, BreadcrumbComponent, FormatCurrencyPipe],
+  imports: [CommonModule, RouterLink, MatButtonModule, MatIconModule, MatSliderModule, FormsModule, ProductCardComponent, CatalogProductCardComponent, BreadcrumbComponent, FormatCurrencyPipe],
   template: `
-    <div class="collection-page">
+    <div class="collection-page" [class.catalog]="brand.isCatalog">
       <header class="collection-hero">
         <div class="container">
           <app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
@@ -137,7 +138,12 @@ import { BrandService } from '../../services/brand.service';
 
           <!-- Grid -->
           <div class="products-grid" *ngIf="!loading && products.length">
-            <app-product-card *ngFor="let product of products; trackBy: trackById" [product]="product"></app-product-card>
+            <ng-container *ngIf="brand.isCatalog; else luxeCards">
+              <app-catalog-product-card *ngFor="let product of products; trackBy: trackById" [product]="product"></app-catalog-product-card>
+            </ng-container>
+            <ng-template #luxeCards>
+              <app-product-card *ngFor="let product of products; trackBy: trackById" [product]="product"></app-product-card>
+            </ng-template>
           </div>
 
           <div class="see-more" *ngIf="!loading && products.length < total">
@@ -210,6 +216,8 @@ import { BrandService } from '../../services/brand.service';
     .sort-wrap select:focus { border-color: var(--luxe-gold); }
 
     /* Grid */
+    .collection-page.catalog .collection-hero { padding: 28px 0 32px; }
+    .collection-page.catalog .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 34px; }
     .pcard-skeleton { display: flex; flex-direction: column; gap: 12px; }
     .skeleton-media { aspect-ratio: 4 / 5; border-radius: var(--radius-lg); }

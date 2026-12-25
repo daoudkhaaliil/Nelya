@@ -31,10 +31,38 @@ import { compressImageFile, imageUploadErrorMessage } from '../../utils/image-co
           <span><i [style.background]="form.colors.primaryHover"></i> Survol</span>
           <span><i [style.background]="form.colors.secondary"></i> Fond</span>
         </div>
-        <p class="hint">Les changements s’affichent sur tout le site dès l’enregistrement : logo, couleurs, textes et coordonnées.</p>
+        <p class="hint">Les changements s’affichent sur tout le site dès l’enregistrement : logo, couleurs, textes, style et coordonnées.</p>
       </aside>
 
       <div class="forms">
+        <section class="panel">
+          <header>
+            <mat-icon>dashboard</mat-icon>
+            <div>
+              <h2>Style de la boutique</h2>
+              <p>Mise en page de la vitrine. Couleurs, logo et textes restent les vôtres.</p>
+            </div>
+          </header>
+          <div class="theme-picks">
+            <button type="button" class="theme-pick" [class.on]="form.theme !== 'catalog'" (click)="form.theme = 'luxe'">
+              <span class="theme-mock luxe" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </span>
+              <strong>Luxe</strong>
+              <small>Header épuré, hero plein écran — style actuel Nelya.</small>
+            </button>
+            <button type="button" class="theme-pick" [class.on]="form.theme === 'catalog'" (click)="form.theme = 'catalog'">
+              <span class="theme-mock catalog" aria-hidden="true">
+                <b></b>
+                <span></span>
+                <em></em><em></em><em></em>
+              </span>
+              <strong>Catalogue</strong>
+              <small>Barre de recherche, catégories et grilles — style shop-kit 2.</small>
+            </button>
+          </div>
+        </section>
+
         <section class="panel">
           <header>
             <mat-icon>image</mat-icon>
@@ -403,9 +431,27 @@ import { compressImageFile, imageUploadErrorMessage } from '../../utils/image-co
     .logo-preview { width: 88px; height: 88px; object-fit: contain; border-radius: 12px; border: 1px solid var(--luxe-border); background: #f7f4ec; }
     .logo-preview.round { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; }
     .atelier-preview { width: 120px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid var(--luxe-border); }
+    .theme-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .theme-pick {
+      text-align: left; border: 1px solid var(--luxe-border); background: #fff;
+      border-radius: 14px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+    }
+    .theme-pick.on { border-color: var(--luxe-gold); box-shadow: 0 0 0 2px var(--luxe-gold-soft); }
+    .theme-pick strong { font-size: 0.95rem; }
+    .theme-pick small { color: var(--luxe-text-muted); font-size: 0.78rem; line-height: 1.4; }
+    .theme-mock {
+      display: grid; height: 72px; border-radius: 8px; overflow: hidden; background: #f4f1ea; gap: 4px; padding: 8px;
+    }
+    .theme-mock.luxe { grid-template-rows: 10px 1fr 10px; }
+    .theme-mock.luxe i { background: #ddd; border-radius: 4px; }
+    .theme-mock.luxe i:nth-child(2) { background: var(--luxe-gold); opacity: 0.55; }
+    .theme-mock.catalog { grid-template-columns: 22px 1fr; grid-template-rows: 10px 1fr; }
+    .theme-mock.catalog b { grid-row: 1 / -1; background: #222; border-radius: 3px; }
+    .theme-mock.catalog span { background: var(--luxe-gold); opacity: 0.7; border-radius: 3px; }
+    .theme-mock.catalog em { background: #ddd; border-radius: 3px; }
     .save-bar { display: flex; gap: 10px; position: sticky; bottom: 12px; background: rgba(255,255,255,0.92); padding: 12px; border-radius: 14px; }
     @media (max-width: 960px) {
-      .id-page, .grid, .colors { grid-template-columns: 1fr; }
+      .id-page, .grid, .colors, .theme-picks { grid-template-columns: 1fr; }
       .preview { position: static; }
     }
   `]
@@ -438,6 +484,7 @@ export class IdentityManagerComponent implements OnInit {
   reset() {
     this.form = this.brand.snapshot();
     this.form.copy = this.form.copy || {};
+    this.form.theme = this.form.theme === 'catalog' ? 'catalog' : 'luxe';
     this.form.social = { facebook: '', instagram: '', tiktok: '', ...(this.form.social || {}) };
     this.form.contact = this.form.contact || this.brand.contact;
     this.bulletsText = (this.form.copy.atelierBullets || []).join('\n');
